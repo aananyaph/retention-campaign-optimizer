@@ -1,0 +1,5 @@
+| Outcome    | Description                                     |   Treated Mean |   Control Mean |    ATE |      SE | 95% CI           |   p-value | Significant (p < 0.05)   |
+|:-----------|:------------------------------------------------|---------------:|---------------:|-------:|--------:|:-----------------|----------:|:-------------------------|
+| visit      | Primary Outcome (Visit = 1 - Churn)             |         0.167  |         0.1062 | 0.0609 | 0.00278 | [0.0554, 0.0663] |  0        | True                     |
+| conversion | Secondary Post-Treatment Outcome (Order Placed) |         0.0107 |         0.0057 | 0.005  | 0.00072 | [0.0035, 0.0064] |  5.04e-12 | True                     |
+| spend      | Secondary Post-Treatment Outcome (Revenue in $) |         1.2496 |         0.6528 | 0.5968 | 0.11256 | [0.3762, 0.8174] |  1.15e-07 | True                     |

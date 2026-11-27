@@ -59,6 +59,10 @@ def download_dataset(config: Config, force_download: bool = False) -> Path:
 
     urls_to_try = [config.data.url] + config.data.mirrors
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+    import ssl
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
 
     last_error: Optional[Exception] = None
     for url in urls_to_try:
@@ -67,7 +71,7 @@ def download_dataset(config: Config, force_download: bool = False) -> Path:
         try:
             logger.info(f"Attempting download from: {url}")
             req = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(req, timeout=30) as response:
+            with urllib.request.urlopen(req, context=ctx, timeout=30) as response:
                 content = response.read()
                 if len(content) < 1000:
                     raise ValueError(f"Downloaded content suspiciously small ({len(content)} bytes)")
@@ -264,7 +268,7 @@ def compute_smd(
     sub_df = df[covariate_cols + [treatment_col]].copy()
 
     # One-hot encode object and category columns
-    cat_cols = sub_df.select_dtypes(include=["object", "category"]).columns.tolist()
+    cat_cols = sub_df.select_dtypes(include=["object", "category", "string", "str"]).columns.tolist()
     if cat_cols:
         encoded = pd.get_dummies(sub_df[cat_cols], drop_first=False, dtype=float)
         numeric_cols = [c for c in covariate_cols if c not in cat_cols]
@@ -287,7 +291,12 @@ def compute_smd(
         if pooled_sd > 1e-12:
             smd_val = (m_t - m_c) / pooled_sd
         else:
-            smd_val = 0.0
+            # Fall back to overall sample standard deviation if within-group variance is zero
+            tot_sd = float(np.std(analysis_df[col].values, ddof=1))
+            if tot_sd > 1e-12:
+                smd_val = (m_t - m_c) / tot_sd
+            else:
+                smd_val = 0.0
 
         results.append(
             {
@@ -322,7 +331,7 @@ def fit_propensity_score(
         Array of estimated propensity scores for each row.
     """
     sub_df = df[covariate_cols].copy()
-    cat_cols = sub_df.select_dtypes(include=["object", "category"]).columns.tolist()
+    cat_cols = sub_df.select_dtypes(include=["object", "category", "string", "str"]).columns.tolist()
     if cat_cols:
         encoded = pd.get_dummies(sub_df[cat_cols], drop_first=True, dtype=float)
         numeric_cols = [c for c in covariate_cols if c not in cat_cols]

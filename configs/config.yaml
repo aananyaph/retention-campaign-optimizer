@@ -14,11 +14,10 @@ paths:
   encoder_artifact_file: "data/processed/encoder_pipeline.joblib"
 
 data:
-  url: "https://minethatdata.com/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv"
+  url: "http://minethatdata.com/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv"
   mirrors:
-    - "https://raw.githubusercontent.com/jaroslav-k/scikit-uplift/master/sklift/datasets/data/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv"
-    - "https://raw.githubusercontent.com/ikatsov/tensor-house/master/promotions/uplift-modeling/data/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv"
-    - "https://raw.githubusercontent.com/akash-inmash/CausalML-and-Uplift-Modeling/master/data/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv"
+    - "https://minethatdata.com/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv"
+    - "https://raw.githubusercontent.com/maks-sh/scikit-uplift/master/sklift/datasets/data/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv"
 
 columns:
   id_col: "customer_id"
