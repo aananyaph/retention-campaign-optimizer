@@ -1,13 +1,10 @@
 """Unit tests for feature engineering, stratified splitting, and leakage assertions."""
 
-import json
-from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
 
 from uplift.config import Config, load_config
-from uplift.data import clean_and_transform_data
 from uplift.features import (
     FORBIDDEN_COLUMNS,
     assert_no_leakage,
@@ -34,7 +31,9 @@ def synthetic_dataset() -> pd.DataFrame:
     newbie = np.random.binomial(1, 0.5, n)
     zip_code = np.random.choice(["Urban", "Suburban", "Rural"], n)
     channel = np.random.choice(["Web", "Phone", "Multichannel"], n)
-    segment = np.random.choice(["No E-Mail", "Mens E-Mail", "Womens E-Mail"], n, p=[1 / 3, 1 / 3, 1 / 3])
+    segment = np.random.choice(
+        ["No E-Mail", "Mens E-Mail", "Womens E-Mail"], n, p=[1 / 3, 1 / 3, 1 / 3]
+    )
     history_segment = np.random.choice(["1) $0 - $100", "2) $100 - $200", "3) $200 - $350"], n)
 
     # Treatment and visit outcomes

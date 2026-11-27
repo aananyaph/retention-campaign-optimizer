@@ -17,6 +17,7 @@ Executes:
 import json
 import logging
 from pathlib import Path
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -36,7 +37,9 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 
-def generate_eda_figures(df: pd.DataFrame, train_df: pd.DataFrame, test_df: pd.DataFrame, fig_dir: Path) -> None:
+def generate_eda_figures(
+    df: pd.DataFrame, train_df: pd.DataFrame, test_df: pd.DataFrame, fig_dir: Path
+) -> None:
     """Generate and save all exploratory data analysis visualizations."""
     sns.set_theme(style="whitegrid")
 
@@ -77,13 +80,11 @@ def generate_eda_figures(df: pd.DataFrame, train_df: pd.DataFrame, test_df: pd.D
 
     # 2. Churn Rate by Recency (Treated vs Control)
     plt.figure(figsize=(9, 5), dpi=300)
-    rec_summary = (
-        df.groupby(["recency", "treatment"])["churn"]
-        .mean()
-        .reset_index()
-    )
+    rec_summary = df.groupby(["recency", "treatment"])["churn"].mean().reset_index()
     rec_summary["churn_pct"] = rec_summary["churn"] * 100
-    rec_summary["Treatment Arm"] = rec_summary["treatment"].map({0: "Control (No Email)", 1: "Treated (Email)"})
+    rec_summary["Treatment Arm"] = rec_summary["treatment"].map(
+        {0: "Control (No Email)", 1: "Treated (Email)"}
+    )
 
     sns.lineplot(
         data=rec_summary,
@@ -94,7 +95,9 @@ def generate_eda_figures(df: pd.DataFrame, train_df: pd.DataFrame, test_df: pd.D
         palette=["#e53e3e", "#2b6cb0"],
         linewidth=2.2,
     )
-    plt.title("Proxy Churn Rate vs Months Since Last Purchase (Recency)", fontsize=13, fontweight="bold")
+    plt.title(
+        "Proxy Churn Rate vs Months Since Last Purchase (Recency)", fontsize=13, fontweight="bold"
+    )
     plt.xlabel("Recency (Months Since Last Purchase)", fontsize=11, fontweight="bold")
     plt.ylabel("Proxy Churn Rate (%)", fontsize=11, fontweight="bold")
     plt.tight_layout()
@@ -103,11 +106,7 @@ def generate_eda_figures(df: pd.DataFrame, train_df: pd.DataFrame, test_df: pd.D
 
     # 3. Churn Rate by Purchase Channel (Treated vs Control)
     plt.figure(figsize=(8, 5), dpi=300)
-    ch_summary = (
-        df.groupby(["channel", "treatment"])["churn"]
-        .mean()
-        .reset_index()
-    )
+    ch_summary = df.groupby(["channel", "treatment"])["churn"].mean().reset_index()
     ch_summary["churn_pct"] = ch_summary["churn"] * 100
     ch_summary["Treatment Arm"] = ch_summary["treatment"].map({0: "Control", 1: "Treated"})
 
@@ -129,11 +128,7 @@ def generate_eda_figures(df: pd.DataFrame, train_df: pd.DataFrame, test_df: pd.D
     # 4. Churn Rate by History Bucket
     plt.figure(figsize=(10, 5), dpi=300)
     hist_order = sorted(df["history_segment"].unique())
-    h_summary = (
-        df.groupby(["history_segment", "treatment"])["churn"]
-        .mean()
-        .reset_index()
-    )
+    h_summary = df.groupby(["history_segment", "treatment"])["churn"].mean().reset_index()
     h_summary["churn_pct"] = h_summary["churn"] * 100
     h_summary["Treatment Arm"] = h_summary["treatment"].map({0: "Control", 1: "Treated"})
 
@@ -175,7 +170,9 @@ def generate_eda_figures(df: pd.DataFrame, train_df: pd.DataFrame, test_df: pd.D
         fill=True,
         alpha=0.2,
     )
-    axes[0].set_title("Customer History Spend Distribution (Train vs Test)", fontsize=11, fontweight="bold")
+    axes[0].set_title(
+        "Customer History Spend Distribution (Train vs Test)", fontsize=11, fontweight="bold"
+    )
     axes[0].set_xlim(0, 800)
     axes[0].set_xlabel("Historical Spend ($)")
     axes[0].legend()
@@ -209,7 +206,18 @@ def generate_eda_figures(df: pd.DataFrame, train_df: pd.DataFrame, test_df: pd.D
 
     # 6. Correlation Heatmap
     plt.figure(figsize=(10, 8), dpi=300)
-    corr_cols = ["recency", "history", "mens", "womens", "newbie", "treatment", "visit", "churn", "conversion", "spend"]
+    corr_cols = [
+        "recency",
+        "history",
+        "mens",
+        "womens",
+        "newbie",
+        "treatment",
+        "visit",
+        "churn",
+        "conversion",
+        "spend",
+    ]
     corr_matrix = df[corr_cols].corr()
     mask = np.triu(np.ones_like(corr_matrix, dtype=bool))
     sns.heatmap(
@@ -290,10 +298,10 @@ def main() -> None:
         strata_breakdown.append(
             {
                 "Stratum (Treatment x Outcome)": st,
-                "Train Count": f"{c_tr:,} ({c_tr/len(train_df)*100:.2f}%)",
-                "Val Count": f"{c_va:,} ({c_va/len(val_df)*100:.2f}%)",
-                "Test Count": f"{c_te:,} ({c_te/len(test_df)*100:.2f}%)",
-                "Overall Count": f"{c_tot:,} ({c_tot/len(df)*100:.2f}%)",
+                "Train Count": f"{c_tr:,} ({c_tr / len(train_df) * 100:.2f}%)",
+                "Val Count": f"{c_va:,} ({c_va / len(val_df) * 100:.2f}%)",
+                "Test Count": f"{c_te:,} ({c_te / len(test_df) * 100:.2f}%)",
+                "Overall Count": f"{c_tot:,} ({c_tot / len(df) * 100:.2f}%)",
             }
         )
 
@@ -370,8 +378,8 @@ Each feature in the engineered matrix is evaluated for univariate predictive pow
 ## 3. Leakage & Overfitting Verdict
 - **Features Flagged for Treatment Discrimination (|AUC - 0.5| > 0.05)**: `{imbalanced_treatment}`
 - **Features Flagged for Suspicious Churn Prediction (AUC > 0.85)**: `{leaked_churn}`
-- **Max Churn AUC Observed**: `{auc_scan_df['churn_auc'].max():.4f}` (Feature: `{auc_scan_df.iloc[0]['feature']}`)
-- **Max Treatment AUC Observed**: `{auc_scan_df['treatment_auc'].max():.4f}`
+- **Max Churn AUC Observed**: `{auc_scan_df["churn_auc"].max():.4f}` (Feature: `{auc_scan_df.iloc[0]["feature"]}`)
+- **Max Treatment AUC Observed**: `{auc_scan_df["treatment_auc"].max():.4f}`
 
 **Final Verification**: **{"PASSED - ZERO LEAKAGE DETECTED" if (imbalanced_treatment == 0 and leaked_churn == 0) else "FAILED - LEAKAGE DETECTED"}**
 """

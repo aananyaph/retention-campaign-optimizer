@@ -9,11 +9,12 @@ Module ensures:
 - Serializing feature list and train-fitted transformers.
 """
 
-from dataclasses import dataclass
-from pathlib import Path
-from typing import Any, Dict, List, Set, Tuple
 import json
 import logging
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Set, Tuple
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -93,9 +94,15 @@ def stratified_split(
     val_ids = set(val_df[id_col])
     test_ids = set(test_df[id_col])
 
-    assert len(train_ids.intersection(val_ids)) == 0, "Train and Val split have overlapping customer IDs!"
-    assert len(train_ids.intersection(test_ids)) == 0, "Train and Test split have overlapping customer IDs!"
-    assert len(val_ids.intersection(test_ids)) == 0, "Val and Test split have overlapping customer IDs!"
+    assert len(train_ids.intersection(val_ids)) == 0, (
+        "Train and Val split have overlapping customer IDs!"
+    )
+    assert len(train_ids.intersection(test_ids)) == 0, (
+        "Train and Test split have overlapping customer IDs!"
+    )
+    assert len(val_ids.intersection(test_ids)) == 0, (
+        "Val and Test split have overlapping customer IDs!"
+    )
 
     # Verify stratum proportions
     total_len = len(df)
@@ -160,6 +167,7 @@ def derive_features(df: pd.DataFrame) -> pd.DataFrame:
 @dataclass
 class FittedEncoderPipeline:
     """Stores fitted encoders and feature metadata."""
+
     categorical_cols: List[str]
     numeric_cols: List[str]
     one_hot_encoder: OneHotEncoder
@@ -173,7 +181,9 @@ class FittedEncoderPipeline:
         # Encode categoricals
         cat_data = df_derived[self.categorical_cols].astype(str)
         cat_encoded = self.one_hot_encoder.transform(cat_data)
-        cat_feature_names = self.one_hot_encoder.get_feature_names_out(self.categorical_cols).tolist()
+        cat_feature_names = self.one_hot_encoder.get_feature_names_out(
+            self.categorical_cols
+        ).tolist()
 
         # Scale numerics
         num_data = df_derived[self.numeric_cols].values
@@ -249,7 +259,9 @@ def assert_no_leakage(feature_cols: List[str]) -> None:
         col_lower = col.lower()
         for forbidden in FORBIDDEN_COLUMNS:
             if col_lower == forbidden or col_lower.startswith(f"{forbidden}_"):
-                raise AssertionError(f"Leakage detected! Column '{col}' matches forbidden entity '{forbidden}'")
+                raise AssertionError(
+                    f"Leakage detected! Column '{col}' matches forbidden entity '{forbidden}'"
+                )
 
 
 def run_leakage_and_auc_scan(

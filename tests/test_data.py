@@ -26,14 +26,28 @@ def toy_raw_df() -> pd.DataFrame:
     return pd.DataFrame(
         {
             "recency": [10, 6, 3, 12, 1, 5],
-            "history_segment": ["1) $0 - $100", "2) $100 - $200", "1) $0 - $100", "3) $200 - $350", "1) $0 - $100", "2) $100 - $200"],
+            "history_segment": [
+                "1) $0 - $100",
+                "2) $100 - $200",
+                "1) $0 - $100",
+                "3) $200 - $350",
+                "1) $0 - $100",
+                "2) $100 - $200",
+            ],
             "history": [50.0, 150.0, 80.0, 250.0, 30.0, 120.0],
             "mens": [1, 0, 1, 0, 1, 0],
             "womens": [0, 1, 0, 1, 0, 1],
             "zip_code": ["Urban", "Suburban", "Rural", "Urban", "Suburban", "Rural"],
             "newbie": [0, 1, 0, 1, 0, 1],
             "channel": ["Web", "Phone", "Multichannel", "Web", "Phone", "Multichannel"],
-            "segment": ["Mens E-Mail", "No E-Mail", "Womens E-Mail", "No E-Mail", "Mens E-Mail", "Womens E-Mail"],
+            "segment": [
+                "Mens E-Mail",
+                "No E-Mail",
+                "Womens E-Mail",
+                "No E-Mail",
+                "Mens E-Mail",
+                "Womens E-Mail",
+            ],
             "visit": [1, 0, 1, 0, 0, 1],
             "conversion": [0, 0, 1, 0, 0, 0],
             "spend": [0.0, 0.0, 45.0, 0.0, 0.0, 0.0],
@@ -75,7 +89,15 @@ def test_treatment_and_churn_construction(toy_raw_df: pd.DataFrame, sample_confi
 def test_no_nulls_in_critical_columns(toy_raw_df: pd.DataFrame, sample_config: Config):
     """Ensure clean_and_transform_data verifies absence of nulls."""
     cleaned = clean_and_transform_data(toy_raw_df, sample_config)
-    critical_cols = ["customer_id", "treatment", "churn", "customer_value", "visit", "conversion", "spend"]
+    critical_cols = [
+        "customer_id",
+        "treatment",
+        "churn",
+        "customer_value",
+        "visit",
+        "conversion",
+        "spend",
+    ]
     for c in critical_cols:
         assert not cleaned[c].isnull().any(), f"Unexpected null in column: {c}"
 
@@ -109,11 +131,13 @@ def test_compute_smd_known_toy_values():
     df_smd = pd.DataFrame(
         {
             "treatment": [1, 1, 1, 1, 0, 0, 0, 0],
-            "balanced_num": [2.0, 4.0, 2.0, 4.0, 3.0, 3.0, 3.0, 3.0], # mean_t=3, mean_c=3 -> smd=0
-            "imbalanced_num": [10.0, 10.0, 10.0, 10.0, 0.0, 0.0, 0.0, 0.0], # massive shift
+            "balanced_num": [2.0, 4.0, 2.0, 4.0, 3.0, 3.0, 3.0, 3.0],  # mean_t=3, mean_c=3 -> smd=0
+            "imbalanced_num": [10.0, 10.0, 10.0, 10.0, 0.0, 0.0, 0.0, 0.0],  # massive shift
         }
     )
-    smd_res = compute_smd(df_smd, covariate_cols=["balanced_num", "imbalanced_num"], treatment_col="treatment")
+    smd_res = compute_smd(
+        df_smd, covariate_cols=["balanced_num", "imbalanced_num"], treatment_col="treatment"
+    )
 
     balanced_row = smd_res[smd_res["covariate"] == "balanced_num"].iloc[0]
     imbalanced_row = smd_res[smd_res["covariate"] == "imbalanced_num"].iloc[0]
@@ -137,7 +161,9 @@ def test_propensity_score_overlap():
             "treatment": np.random.binomial(1, 0.67, n),
         }
     )
-    scores = fit_propensity_score(df_synth, covariate_cols=["x1", "x2", "cat"], treatment_col="treatment")
+    scores = fit_propensity_score(
+        df_synth, covariate_cols=["x1", "x2", "cat"], treatment_col="treatment"
+    )
     assert len(scores) == n
     assert np.all(scores > 0.0)
     assert np.all(scores < 1.0)

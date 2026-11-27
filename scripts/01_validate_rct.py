@@ -12,6 +12,7 @@ Executes:
 
 import logging
 from pathlib import Path
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -152,7 +153,9 @@ def main() -> None:
 
     imbalanced_count = int(smd_df["is_imbalanced"].sum())
     max_abs_smd = float(smd_df["abs_smd"].max())
-    logger.info(f"Covariate balance check: {imbalanced_count} imbalanced features (|SMD| > 0.1). Max |SMD| = {max_abs_smd:.4f}")
+    logger.info(
+        f"Covariate balance check: {imbalanced_count} imbalanced features (|SMD| > 0.1). Max |SMD| = {max_abs_smd:.4f}"
+    )
 
     # Generate Love Plot
     plt.figure(figsize=(10, 8), dpi=300)
@@ -161,11 +164,23 @@ def main() -> None:
     colors = ["#d9534f" if val > 0.1 else "#2b6cb0" for val in sorted_smd["abs_smd"]]
 
     plt.barh(y_pos, sorted_smd["abs_smd"], color=colors, height=0.6, alpha=0.85, edgecolor="none")
-    plt.axvline(x=0.1, color="#d9534f", linestyle="--", linewidth=1.5, label="Threshold (|SMD| = 0.10)")
-    plt.axvline(x=0.05, color="#f0ad4e", linestyle=":", linewidth=1.2, label="Strict Threshold (|SMD| = 0.05)")
+    plt.axvline(
+        x=0.1, color="#d9534f", linestyle="--", linewidth=1.5, label="Threshold (|SMD| = 0.10)"
+    )
+    plt.axvline(
+        x=0.05,
+        color="#f0ad4e",
+        linestyle=":",
+        linewidth=1.2,
+        label="Strict Threshold (|SMD| = 0.05)",
+    )
     plt.yticks(y_pos, sorted_smd["covariate"], fontsize=9)
     plt.xlabel("Absolute Standardized Mean Difference (|SMD|)", fontsize=11, fontweight="bold")
-    plt.title("Love Plot: Covariate Balance Across Treatment Arms (Hillstrom RCT)", fontsize=13, fontweight="bold")
+    plt.title(
+        "Love Plot: Covariate Balance Across Treatment Arms (Hillstrom RCT)",
+        fontsize=13,
+        fontweight="bold",
+    )
     plt.legend(loc="lower right")
     plt.grid(axis="x", linestyle="--", alpha=0.4)
     plt.tight_layout()
@@ -198,7 +213,7 @@ def main() -> None:
         density=True,
         alpha=0.6,
         color="#2b6cb0",
-        label=f"Control (N={len(df)-overall_treated_count:,})",
+        label=f"Control (N={len(df) - overall_treated_count:,})",
         edgecolor="white",
     )
     plt.hist(
@@ -219,7 +234,9 @@ def main() -> None:
     )
     plt.xlabel("Estimated Propensity Score P(Treatment=1 | X)", fontsize=11, fontweight="bold")
     plt.ylabel("Density", fontsize=11, fontweight="bold")
-    plt.title("Propensity Score Distribution & Common Support Overlap", fontsize=13, fontweight="bold")
+    plt.title(
+        "Propensity Score Distribution & Common Support Overlap", fontsize=13, fontweight="bold"
+    )
     plt.legend(loc="upper right")
     plt.grid(True, linestyle="--", alpha=0.3)
     plt.tight_layout()
@@ -241,13 +258,13 @@ def main() -> None:
 ---
 
 ## 1. Treatment Allocation
-- **Overall Treatment Rate**: `{overall_treatment_rate:.4f}` ({overall_treatment_rate*100:.2f}%)
+- **Overall Treatment Rate**: `{overall_treatment_rate:.4f}` ({overall_treatment_rate * 100:.2f}%)
 - **Treated Observations**: `{overall_treated_count:,}`
 - **Control Observations**: `{total_obs - overall_treated_count:,}`
 - **Segment Breakdown**:
-  - `No E-Mail` (Control): `{segment_counts.get('No E-Mail', 0):,}` ({segment_rates.get('No E-Mail', 0.0):.2f}%)
-  - `Mens E-Mail` (Treated): `{segment_counts.get('Mens E-Mail', 0):,}` ({segment_rates.get('Mens E-Mail', 0.0):.2f}%)
-  - `Womens E-Mail` (Treated): `{segment_counts.get('Womens E-Mail', 0):,}` ({segment_rates.get('Womens E-Mail', 0.0):.2f}%)
+  - `No E-Mail` (Control): `{segment_counts.get("No E-Mail", 0):,}` ({segment_rates.get("No E-Mail", 0.0):.2f}%)
+  - `Mens E-Mail` (Treated): `{segment_counts.get("Mens E-Mail", 0):,}` ({segment_rates.get("Mens E-Mail", 0.0):.2f}%)
+  - `Womens E-Mail` (Treated): `{segment_counts.get("Womens E-Mail", 0):,}` ({segment_rates.get("Womens E-Mail", 0.0):.2f}%)
 
 Design assignment is 1/3 No E-Mail, 1/3 Mens E-Mail, and 1/3 Womens E-Mail. Combined treatment rate is exactly ~2/3 (66.67%).
 
@@ -257,11 +274,11 @@ Design assignment is 1/3 No E-Mail, 1/3 Mens E-Mail, and 1/3 Womens E-Mail. Comb
 
 | Outcome Variable | Type | Treated Mean | Control Mean | ATE | SE | 95% Confidence Interval | p-value | Statistically Significant |
 |:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **visit** | Primary Outcome | {ate_results[0]['mean_treated']:.4f} | {ate_results[0]['mean_control']:.4f} | **{ate_results[0]['ate']:+.4f}** | {ate_results[0]['se']:.5f} | [{ate_results[0]['ci_lower']:.4f}, {ate_results[0]['ci_upper']:.4f}] | {ate_results[0]['p_value']:.2e} | Yes (p < 0.001) |
-| **conversion** | Post-Treatment Secondary | {ate_results[1]['mean_treated']:.4f} | {ate_results[1]['mean_control']:.4f} | **{ate_results[1]['ate']:+.4f}** | {ate_results[1]['se']:.5f} | [{ate_results[1]['ci_lower']:.4f}, {ate_results[1]['ci_upper']:.4f}] | {ate_results[1]['p_value']:.2e} | Yes (p < 0.001) |
-| **spend** | Post-Treatment Secondary | ${ate_results[2]['mean_treated']:.4f} | ${ate_results[2]['mean_control']:.4f} | **+${ate_results[2]['ate']:.4f}** | {ate_results[2]['se']:.5f} | [${ate_results[2]['ci_lower']:.4f}, ${ate_results[2]['ci_upper']:.4f}] | {ate_results[2]['p_value']:.2e} | Yes (p < 0.001) |
+| **visit** | Primary Outcome | {ate_results[0]["mean_treated"]:.4f} | {ate_results[0]["mean_control"]:.4f} | **{ate_results[0]["ate"]:+.4f}** | {ate_results[0]["se"]:.5f} | [{ate_results[0]["ci_lower"]:.4f}, {ate_results[0]["ci_upper"]:.4f}] | {ate_results[0]["p_value"]:.2e} | Yes (p < 0.001) |
+| **conversion** | Post-Treatment Secondary | {ate_results[1]["mean_treated"]:.4f} | {ate_results[1]["mean_control"]:.4f} | **{ate_results[1]["ate"]:+.4f}** | {ate_results[1]["se"]:.5f} | [{ate_results[1]["ci_lower"]:.4f}, {ate_results[1]["ci_upper"]:.4f}] | {ate_results[1]["p_value"]:.2e} | Yes (p < 0.001) |
+| **spend** | Post-Treatment Secondary | ${ate_results[2]["mean_treated"]:.4f} | ${ate_results[2]["mean_control"]:.4f} | **+${ate_results[2]["ate"]:.4f}** | {ate_results[2]["se"]:.5f} | [${ate_results[2]["ci_lower"]:.4f}, ${ate_results[2]["ci_upper"]:.4f}] | {ate_results[2]["p_value"]:.2e} | Yes (p < 0.001) |
 
-*Note: In terms of proxy churn (`1 - visit`), the ATE on churn is `{-ate_results[0]['ate']:+.4f}`, confirming email intervention significantly reduces customer churn (increases site engagement).*
+*Note: In terms of proxy churn (`1 - visit`), the ATE on churn is `{-ate_results[0]["ate"]:+.4f}`, confirming email intervention significantly reduces customer churn (increases site engagement).*
 
 ---
 
@@ -297,7 +314,9 @@ Design assignment is 1/3 No E-Mail, 1/3 Mens E-Mail, and 1/3 Womens E-Mail. Comb
     logger.info(f"Saved RCT validation summary to {summary_path}")
     print("\n=== STEP 1: RCT VALIDATION COMPLETE ===")
     print(f"Overall Treatment Rate: {overall_treatment_rate:.4f}")
-    print(f"Primary ATE (Visit): {ate_results[0]['ate']:+.4f} (95% CI: [{ate_results[0]['ci_lower']:.4f}, {ate_results[0]['ci_upper']:.4f}], p={ate_results[0]['p_value']:.2e})")
+    print(
+        f"Primary ATE (Visit): {ate_results[0]['ate']:+.4f} (95% CI: [{ate_results[0]['ci_lower']:.4f}, {ate_results[0]['ci_upper']:.4f}], p={ate_results[0]['p_value']:.2e})"
+    )
     print(f"Max |SMD|: {max_abs_smd:.4f} (Imbalanced: {imbalanced_count})")
     print(f"Propensity Range: [{p_min:.4f}, {p_max:.4f}]")
     print(f"Assumptions Hold: {assumptions_hold}")

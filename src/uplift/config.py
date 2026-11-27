@@ -6,12 +6,14 @@ Loads, validates, and provides typed access to project settings from YAML.
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
 import yaml
 
 
 @dataclass(frozen=True)
 class ProjectConfig:
     """Project-level metadata."""
+
     name: str = "retention-campaign-optimizer"
     random_seed: int = 42
 
@@ -19,6 +21,7 @@ class ProjectConfig:
 @dataclass(frozen=True)
 class PathsConfig:
     """Directory and file paths for raw/processed data and reports."""
+
     raw_data_dir: Path = Path("data/raw")
     processed_data_dir: Path = Path("data/processed")
     raw_data_file: Path = Path(
@@ -33,6 +36,7 @@ class PathsConfig:
 @dataclass(frozen=True)
 class DataConfig:
     """Data source URLs and mirrors."""
+
     url: str
     mirrors: List[str] = field(default_factory=list)
 
@@ -40,6 +44,7 @@ class DataConfig:
 @dataclass(frozen=True)
 class ColumnsConfig:
     """Column names and semantic definitions."""
+
     id_col: str = "customer_id"
     treatment_col: str = "treatment"
     churn_col: str = "churn"
@@ -66,28 +71,27 @@ class ColumnsConfig:
 @dataclass(frozen=True)
 class RCTConfig:
     """Randomized Controlled Trial validation settings."""
+
     smd_threshold: float = 0.1
     significance_level: float = 0.05
     primary_outcome: str = "visit"
-    secondary_outcomes: List[str] = field(
-        default_factory=lambda: ["conversion", "spend"]
-    )
+    secondary_outcomes: List[str] = field(default_factory=lambda: ["conversion", "spend"])
 
 
 @dataclass(frozen=True)
 class SplitConfig:
     """Train/Val/Test split ratios and stratification targets."""
+
     train_ratio: float = 0.60
     val_ratio: float = 0.20
     test_ratio: float = 0.20
-    stratify_cols: List[str] = field(
-        default_factory=lambda: ["treatment", "churn"]
-    )
+    stratify_cols: List[str] = field(default_factory=lambda: ["treatment", "churn"])
 
 
 @dataclass(frozen=True)
 class Config:
     """Master configuration dataclass containing all sub-configs."""
+
     project: ProjectConfig
     paths: PathsConfig
     data: DataConfig
@@ -120,7 +124,9 @@ def load_config(config_path: Optional[str | Path] = None) -> Config:
                 config_path = c
                 break
         if config_path is None:
-            raise FileNotFoundError("Configuration file not found in candidates: configs/config.yaml")
+            raise FileNotFoundError(
+                "Configuration file not found in candidates: configs/config.yaml"
+            )
     else:
         config_path = Path(config_path)
 
@@ -137,7 +143,7 @@ def load_config(config_path: Optional[str | Path] = None) -> Config:
     test_r = float(split_raw.get("test_ratio", 0.20))
     if not abs((train_r + val_r + test_r) - 1.0) < 1e-6:
         raise ValueError(
-            f"Split ratios must sum to 1.0, got train={train_r}, val={val_r}, test={test_r} (sum={train_r+val_r+test_r})"
+            f"Split ratios must sum to 1.0, got train={train_r}, val={val_r}, test={test_r} (sum={train_r + val_r + test_r})"
         )
 
     # Validate customer value source
@@ -159,7 +165,9 @@ def load_config(config_path: Optional[str | Path] = None) -> Config:
         ),
         reports_figures_dir=Path(paths_raw.get("reports_figures_dir", "reports/figures")),
         reports_tables_dir=Path(paths_raw.get("reports_tables_dir", "reports/tables")),
-        feature_list_file=Path(paths_raw.get("feature_list_file", "data/processed/feature_list.json")),
+        feature_list_file=Path(
+            paths_raw.get("feature_list_file", "data/processed/feature_list.json")
+        ),
         encoder_artifact_file=Path(
             paths_raw.get("encoder_artifact_file", "data/processed/encoder_pipeline.joblib")
         ),
