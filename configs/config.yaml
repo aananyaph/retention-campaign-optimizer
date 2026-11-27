@@ -1,0 +1,59 @@
+# Project Configuration for Retention Campaign Optimizer - Module 1
+
+project:
+  name: "retention-campaign-optimizer"
+  random_seed: 42
+
+paths:
+  raw_data_dir: "data/raw"
+  processed_data_dir: "data/processed"
+  raw_data_file: "data/raw/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv"
+  reports_figures_dir: "reports/figures"
+  reports_tables_dir: "reports/tables"
+  feature_list_file: "data/processed/feature_list.json"
+  encoder_artifact_file: "data/processed/encoder_pipeline.joblib"
+
+data:
+  url: "https://minethatdata.com/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv"
+  mirrors:
+    - "https://raw.githubusercontent.com/jaroslav-k/scikit-uplift/master/sklift/datasets/data/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv"
+    - "https://raw.githubusercontent.com/ikatsov/tensor-house/master/promotions/uplift-modeling/data/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv"
+    - "https://raw.githubusercontent.com/akash-inmash/CausalML-and-Uplift-Modeling/master/data/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv"
+
+columns:
+  id_col: "customer_id"
+  treatment_col: "treatment"
+  churn_col: "churn"
+  customer_value_col: "customer_value"
+  # customer_value_source options: "history" (pre-treatment historical spend, baseline value) or "spend" (post-treatment observed revenue).
+  # Documented choice: "history" is selected as the baseline customer value proxy because it is pre-treatment and avoids target leakage.
+  customer_value_source: "history"
+  raw_segment_col: "segment"
+  raw_visit_col: "visit"
+  raw_conversion_col: "conversion"
+  raw_spend_col: "spend"
+  raw_features:
+    - "recency"
+    - "history_segment"
+    - "history"
+    - "mens"
+    - "womens"
+    - "zip_code"
+    - "newbie"
+    - "channel"
+
+rct:
+  smd_threshold: 0.1
+  significance_level: 0.05
+  primary_outcome: "visit"
+  secondary_outcomes:
+    - "conversion"
+    - "spend"
+
+split:
+  train_ratio: 0.60
+  val_ratio: 0.20
+  test_ratio: 0.20
+  stratify_cols:
+    - "treatment"
+    - "churn"
