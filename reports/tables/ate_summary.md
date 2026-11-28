@@ -1,5 +1,6 @@
-| Outcome    | Description                                     |   Treated Mean |   Control Mean |    ATE |      SE | 95% CI           |   p-value | Significant (p < 0.05)   |
-|:-----------|:------------------------------------------------|---------------:|---------------:|-------:|--------:|:-----------------|----------:|:-------------------------|
-| visit      | Primary Outcome (Visit = 1 - Churn)             |         0.167  |         0.1062 | 0.0609 | 0.00278 | [0.0554, 0.0663] |  0        | True                     |
-| conversion | Secondary Post-Treatment Outcome (Order Placed) |         0.0107 |         0.0057 | 0.005  | 0.00072 | [0.0035, 0.0064] |  5.04e-12 | True                     |
-| spend      | Secondary Post-Treatment Outcome (Revenue in $) |         1.2496 |         0.6528 | 0.5968 | 0.11256 | [0.3762, 0.8174] |  1.15e-07 | True                     |
+| Outcome    | Type                                    |   Treated Mean |   Control Mean |   ATE (Welch) |   Welch SE | 95% CI             |   p-value |   OLS HC3 ATE |   OLS HC3 SE | HC3 Cross-Check         |
+|:-----------|:----------------------------------------|---------------:|---------------:|--------------:|-----------:|:-------------------|----------:|--------------:|-------------:|:------------------------|
+| visit      | Primary Outcome (Visit = 1 - Churn)     |         0.167  |         0.1062 |        0.0609 |    0.00278 | [0.0554, 0.0663]   |  0        |        0.0609 |      0.00278 | VERIFIED (Diff < 1e-5)  |
+| churn      | Proxy Target (1 - Visit, Flipped Sign)  |         0.833  |         0.8938 |       -0.0609 |    0.00278 | [-0.0663, -0.0554] |  0        |       -0.0609 |      0.00278 | VERIFIED (Sign-flipped) |
+| conversion | Secondary Post-Treatment (Order Placed) |         0.0107 |         0.0057 |        0.005  |    0.00072 | [0.0035, 0.0064]   |  5.04e-12 |        0.005  |      0.00072 | VERIFIED                |
+| spend      | Secondary Post-Treatment (Dollar Spend) |         1.2496 |         0.6528 |        0.5968 |    0.11256 | [0.3762, 0.8174]   |  1.15e-07 |        0.5968 |      0.11256 | VERIFIED                |

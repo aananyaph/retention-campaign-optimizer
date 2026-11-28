@@ -54,6 +54,7 @@ class ColumnsConfig:
     raw_visit_col: str = "visit"
     raw_conversion_col: str = "conversion"
     raw_spend_col: str = "spend"
+    post_treatment_cols: List[str] = field(default_factory=lambda: ["conversion", "spend"])
     raw_features: List[str] = field(
         default_factory=lambda: [
             "recency",
@@ -74,6 +75,7 @@ class RCTConfig:
 
     smd_threshold: float = 0.1
     significance_level: float = 0.05
+    bootstrap_n: int = 2000
     primary_outcome: str = "visit"
     secondary_outcomes: List[str] = field(default_factory=lambda: ["conversion", "spend"])
 
@@ -114,7 +116,6 @@ def load_config(config_path: Optional[str | Path] = None) -> Config:
         ValueError: If configuration values fail validation checks.
     """
     if config_path is None:
-        # Search relative to workspace or file location
         candidates = [
             Path("configs/config.yaml"),
             Path(__file__).resolve().parent.parent.parent / "configs" / "config.yaml",
@@ -136,7 +137,6 @@ def load_config(config_path: Optional[str | Path] = None) -> Config:
     with open(config_path, "r", encoding="utf-8") as f:
         raw: Dict[str, Any] = yaml.safe_load(f) or {}
 
-    # Validate split ratios
     split_raw = raw.get("split", {})
     train_r = float(split_raw.get("train_ratio", 0.60))
     val_r = float(split_raw.get("val_ratio", 0.20))
@@ -146,13 +146,11 @@ def load_config(config_path: Optional[str | Path] = None) -> Config:
             f"Split ratios must sum to 1.0, got train={train_r}, val={val_r}, test={test_r} (sum={train_r + val_r + test_r})"
         )
 
-    # Validate customer value source
     cols_raw = raw.get("columns", {})
     val_src = cols_raw.get("customer_value_source", "history")
     if val_src not in ("history", "spend"):
         raise ValueError(f"customer_value_source must be 'history' or 'spend', got {val_src}")
 
-    # Build typed configs
     paths_raw = raw.get("paths", {})
     paths = PathsConfig(
         raw_data_dir=Path(paths_raw.get("raw_data_dir", "data/raw")),
@@ -195,6 +193,7 @@ def load_config(config_path: Optional[str | Path] = None) -> Config:
         raw_visit_col=str(cols_raw.get("raw_visit_col", "visit")),
         raw_conversion_col=str(cols_raw.get("raw_conversion_col", "conversion")),
         raw_spend_col=str(cols_raw.get("raw_spend_col", "spend")),
+        post_treatment_cols=list(cols_raw.get("post_treatment_cols", ["conversion", "spend"])),
         raw_features=list(
             cols_raw.get(
                 "raw_features",
@@ -216,6 +215,7 @@ def load_config(config_path: Optional[str | Path] = None) -> Config:
     rct = RCTConfig(
         smd_threshold=float(rct_raw.get("smd_threshold", 0.1)),
         significance_level=float(rct_raw.get("significance_level", 0.05)),
+        bootstrap_n=int(rct_raw.get("bootstrap_n", 2000)),
         primary_outcome=str(rct_raw.get("primary_outcome", "visit")),
         secondary_outcomes=list(rct_raw.get("secondary_outcomes", ["conversion", "spend"])),
     )

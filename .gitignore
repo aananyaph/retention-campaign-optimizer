@@ -32,8 +32,10 @@ venv/
 ENV/
 env/
 
-# Data
-data/raw/
+# Data and artifacts
+data/
+mlruns/
+*.parquet
 *.csv.gz
 
 # Caches and test outputs

@@ -14,8 +14,9 @@ paths:
   encoder_artifact_file: "data/processed/encoder_pipeline.joblib"
 
 data:
-  url: "http://minethatdata.com/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv"
+  url: "http://www.minethatdata.com/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv"
   mirrors:
+    - "http://minethatdata.com/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv"
     - "https://minethatdata.com/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv"
     - "https://raw.githubusercontent.com/maks-sh/scikit-uplift/master/sklift/datasets/data/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv"
 
@@ -31,6 +32,9 @@ columns:
   raw_visit_col: "visit"
   raw_conversion_col: "conversion"
   raw_spend_col: "spend"
+  post_treatment_cols:
+    - "conversion"
+    - "spend"
   raw_features:
     - "recency"
     - "history_segment"
@@ -44,6 +48,7 @@ columns:
 rct:
   smd_threshold: 0.1
   significance_level: 0.05
+  bootstrap_n: 2000
   primary_outcome: "visit"
   secondary_outcomes:
     - "conversion"
